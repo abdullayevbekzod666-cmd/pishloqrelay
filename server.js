@@ -48,6 +48,10 @@ server.on("upgrade", (req, socket, head) => {
 });
 
 function onHost(ws, want) {
+  // Ustoz oldingi kodini soʻrashi mumkin (5 raqam). Xona hali bor boʻlsa unga qayta ulanadi,
+  // yoʻq boʻlsa va kod band boʻlmasa — aynan shu kod bilan yangi xona ochiladi. Shunda oʻquvchilar
+  // har safar yangi kod terishmaydi. Notoʻgʻri kod soʻralsa, tasodifiy kod beriladi.
+  if (!/^\d{5}$/.test(want)) want = "";
   let room = want ? rooms.get(want) : null;
   if (room) {
     if (room.host) return ws.close(4009, "band");
@@ -55,7 +59,7 @@ function onHost(ws, want) {
     room.timer = null;
   } else {
     if (rooms.size >= MAX_ROOMS) return ws.close(4010, "toldi");
-    room = { code: newCode(), host: null, students: new Map(), nextId: 1, timer: null };
+    room = { code: want || newCode(), host: null, students: new Map(), nextId: 1, timer: null };
     rooms.set(room.code, room);
   }
   room.host = ws;
